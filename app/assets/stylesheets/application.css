@@ -8,3 +8,195 @@
  *
  * Consider organizing styles into separate files for maintainability.
  */
+
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f9;
+  --surface: #fff;
+  --text: #1a1d21;
+  --muted: #5c6570;
+  --border: #d8dee6;
+  --accent: #c00;
+  --accent-hover: #a00;
+  --error-bg: #fde8e8;
+  --error-text: #8a1111;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121418;
+    --surface: #1c2026;
+    --text: #eef0f3;
+    --muted: #9aa3ad;
+    --border: #2f3640;
+    --accent: #ff4d4d;
+    --accent-hover: #ff7070;
+    --error-bg: #3a1414;
+    --error-text: #ffb4b4;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.page {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.page__header {
+  margin-bottom: 1.75rem;
+}
+
+.page__title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.5rem;
+}
+
+.page__lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.page__lead code {
+  font-size: 0.88em;
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.search-form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.search-form__label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+}
+
+.search-form__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.search-form__input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  font-size: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.search-form__input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+
+.search-form__submit {
+  padding: 0.6rem 1.1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+.search-form__submit:hover {
+  background: var(--accent-hover);
+}
+
+.flash {
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1.25rem;
+  font-size: 0.95rem;
+}
+
+.flash--error {
+  background: var(--error-bg);
+  color: var(--error-text);
+  border: 1px solid color-mix(in srgb, var(--error-text) 25%, transparent);
+}
+
+.results {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem 1.25rem 1.5rem;
+}
+
+.results__title {
+  font-size: 1.25rem;
+  margin: 0 0 0.35rem;
+}
+
+.results__meta {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.results__meta code {
+  font-size: 0.85em;
+}
+
+.bulk-label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.8rem;
+  margin-bottom: 0.35rem;
+  color: var(--muted);
+}
+
+.bulk-urls {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  resize: vertical;
+  margin-bottom: 1.25rem;
+}
+
+.url-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.9rem;
+  word-break: break-all;
+}
+
+.url-list a {
+  color: var(--accent);
+}
+
+.url-list a:hover {
+  text-decoration: underline;
+}

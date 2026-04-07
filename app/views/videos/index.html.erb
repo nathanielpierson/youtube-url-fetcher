@@ -1,0 +1,46 @@
+<% content_for :title, "YouTube channel video URLs" %>
+
+<main class="page">
+  <header class="page__header">
+    <h1 class="page__title">YouTube video URLs</h1>
+    <p class="page__lead">
+      Enter a channel’s <strong>@handle</strong> (e.g. <code>@MrBeast</code> or <code>MrBeast</code>),
+      a legacy <code>/user/…</code> username, or a <strong>channel ID</strong> starting with <code>UC</code>.
+      All public uploads are listed as watch URLs.
+    </p>
+  </header>
+
+  <%= form_with url: root_path, method: :get, local: true, class: "search-form" do %>
+    <label class="search-form__label" for="handle">Channel handle or ID</label>
+    <div class="search-form__row">
+      <%= text_field_tag :handle, @handle, id: "handle", class: "search-form__input", placeholder: "@MrBeast", autocomplete: "off", autofocus: true %>
+      <%= submit_tag "Fetch URLs", class: "search-form__submit" %>
+    </div>
+  <% end %>
+
+  <% if @error.present? %>
+    <div class="flash flash--error" role="alert"><%= @error %></div>
+  <% end %>
+
+  <% if @result.present? %>
+    <section class="results" aria-live="polite">
+      <h2 class="results__title"><%= @result.channel_title %></h2>
+      <p class="results__meta">
+        Channel ID: <code><%= @result.channel_id %></code>
+        <% if @result.custom_url.present? %>
+          · Custom URL: <code><%= @result.custom_url %></code>
+        <% end %>
+        · <%= number_with_delimiter(@result.video_urls.size) %> videos
+      </p>
+
+      <label class="bulk-label" for="urls-bulk">All URLs (copy)</label>
+      <%= text_area_tag :bulk, @result.video_urls.join("\n"), id: "urls-bulk", class: "bulk-urls", readonly: true, rows: [ [ @result.video_urls.size, 24 ].min, 8 ].max %>
+
+      <ol class="url-list">
+        <% @result.video_urls.each do |url| %>
+          <li><%= link_to url, url, target: "_blank", rel: "noopener noreferrer" %></li>
+        <% end %>
+      </ol>
+    </section>
+  <% end %>
+</main>
