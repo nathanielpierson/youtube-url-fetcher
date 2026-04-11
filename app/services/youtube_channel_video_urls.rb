@@ -54,11 +54,13 @@ class YoutubeChannelVideoUrls
       video_urls: urls
     )
   rescue Google::Apis::AuthorizationError
-    raise ApiError, "YouTube API rejected the API key. Check YOUTUBE_DATA_API_KEY."
+    raise ApiError, api_key_hint("YouTube API rejected the API key.")
   rescue Google::Apis::ClientError => e
-    raise ApiError, e.message
+    raise ApiError, youtube_client_error_message(e)
   rescue Google::Apis::ServerError => e
     raise ApiError, "YouTube API error: #{e.message}"
+  rescue Google::Apis::RateLimitError => e
+    raise ApiError, "YouTube API quota or rate limit: #{e.message}"
   end
 
   private
@@ -70,10 +72,14 @@ class YoutubeChannelVideoUrls
     end
 
     handle = query.delete_prefix("@").strip
-    ch = fetch_channel_by_handle(handle)
+    # forHandle is case-insensitive in the UI but the API expects the normalized form (lowercase).
+    ch = fetch_channel_by_handle(handle.downcase)
     return ch if ch
 
-    fetch_channel_by_legacy_username(handle)
+    ch = fetch_channel_by_legacy_username(handle)
+    return ch if ch
+
+    fetch_channel_by_search(handle)
   end
 
   def channel_id_format?(str)
@@ -90,8 +96,6 @@ class YoutubeChannelVideoUrls
 
     resp = @service.list_channels("snippet,contentDetails", for_handle: handle)
     resp.items&.first
-  rescue Google::Apis::ClientError
-    nil
   end
 
   def fetch_channel_by_legacy_username(username)
@@ -99,7 +103,42 @@ class YoutubeChannelVideoUrls
 
     resp = @service.list_channels("snippet,contentDetails", for_username: username)
     resp.items&.first
-  rescue Google::Apis::ClientError
-    nil
+  end
+
+  # Last resort: channel search (100 quota units per call). Helps when the query is a
+  # channel title fragment rather than an exact @handle.
+  def fetch_channel_by_search(query)
+    return nil if query.blank?
+
+    resp = @service.list_searches(
+      "snippet",
+      type: "channel",
+      q: query,
+      max_results: 1
+    )
+    channel_id = resp.items&.first&.id&.channel_id
+    return nil if channel_id.blank?
+
+    fetch_channel_by_id(channel_id)
+  end
+
+  def youtube_client_error_message(err)
+    msg = err.message.to_s
+    # Typical: accessNotConfigured, keyInvalid, quotaExceeded
+    hint =
+      if msg.match?(/accessNotConfigured|has not been used in project|SERVICE_DISABLED/i)
+        " Enable “YouTube Data API v3” for your Google Cloud project (APIs & Services → Library)."
+      elsif msg.match?(/API key not valid|keyInvalid|badRequest/i)
+        " Check YOUTUBE_DATA_API_KEY in .env and that the key is unrestricted or allows the YouTube Data API."
+      elsif err.status_code == 403
+        " If the key has HTTP referrer restrictions, use a server key with no referrer restriction, or IP restriction."
+      else
+        ""
+      end
+    "#{msg}#{hint}"
+  end
+
+  def api_key_hint(prefix)
+    "#{prefix} Set YOUTUBE_DATA_API_KEY in .env and ensure the YouTube Data API is enabled."
   end
 end
